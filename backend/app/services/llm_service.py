@@ -46,7 +46,7 @@ class LLMService:
             "stop": ["\nObservation:"]
         }
         
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.post(
                 NVIDIA_API_URL,
                 headers=self.headers,
@@ -83,7 +83,7 @@ class LLMService:
             "stop": ["\nObservation:"]
         }
         
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=120.0) as client:
             try:
                 async with client.stream("POST", NVIDIA_API_URL, headers=self.headers, json=payload) as response:
                     response.raise_for_status()

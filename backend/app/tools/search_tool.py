@@ -9,16 +9,16 @@ class SearchTool:
     description = "Useful for searching the internet for current events, facts, or information you do not know. Provide a concise search query."
 
     @staticmethod
-    def execute(query: str, max_results: int = 5) -> Dict[str, Any]:
+    def execute(query: str, max_results: int = 3) -> Dict[str, Any]:
         """
         Executes a web search using DuckDuckGo.
-        Returns top 5 results with title, url, and snippet.
+        Returns top 3 results with title, url, and snippet.
         """
         logger.info(f"Executing search for query: {query}")
         try:
             results = []
             with DDGS() as ddgs:
-                ddgs_results = list(ddgs.text(query, max_results=max_results))
+                ddgs_results = list(ddgs.text(query, max_results=max_results, backend="lite"))
                 
                 for r in ddgs_results:
                     results.append({

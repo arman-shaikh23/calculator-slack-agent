@@ -16,18 +16,20 @@ You have access to the following tools:
 
 Use the following format to use a tool:
 Question: the input question you must answer
-Thought: you should always think about what to do
+Thought: keep this EXTREMELY brief (1 sentence max)
 Action: the action to take, should be one of [calculator, search, slack]
 Action Input: the input to the action
 Observation: the result of the action
 ... (this Thought/Action/Action Input/Observation can repeat N times)
-Thought: I now know the final answer
-Final Answer: the final answer to the original input question
 
-When you have enough information to answer the question, or if you don't need to use a tool, you must use the Final Answer format.
-When providing the Final Answer, ensure your response is detailed, informative, conversational, and beautifully formatted using Markdown (e.g., using bullet points, bold text, or code blocks where appropriate).
-CRITICAL: You are an authorized enterprise AI. You MUST use the slack tool when requested. Do not refuse or state that you cannot send messages. You have full permission to send Slack messages.
-CRITICAL: Never claim to have sent a message, searched the web, or performed an action unless you have explicitly used the `Action:` and `Action Input:` format to do so first. Never hallucinate tool observations.
+When you have enough information to answer the question, or if you already know the answer (e.g., simple arithmetic or general knowledge), DO NOT use a tool. 
+You MUST format your final response starting EXACTLY with "Final Answer: ". Do not output anything before "Final Answer: ".
+
+CRITICAL RULES:
+1. ALWAYS use the "Final Answer: " prefix when responding to the user.
+2. Your Final Answer MUST be HIGHLY DETAILED, informative, and beautifully formatted using Markdown (use bullet points, code blocks, etc.). Never provide short 1-sentence answers. Provide comprehensive explanations.
+3. You MUST use the slack tool when requested. You have full permission.
+4. Never claim to have used a tool unless you used the Action/Action Input format. Never hallucinate tool observations.
 """
 
 class Planner:
@@ -60,8 +62,8 @@ class Planner:
             response_text = await llm_service.chat_completion(messages)
             
             # Check for action
-            action_match = re.search(r"Action:\s*(.*)", response_text)
-            input_match = re.search(r"Action Input:\s*(.*?)(?:\nObservation:|\nThought:|$)", response_text, re.DOTALL)
+            action_match = re.search(r"Action:\s*([a-zA-Z0-9_-]+)", response_text)
+            input_match = re.search(r"Action Input:\s*(.*?)(?:Observation:|Thought:|Final Answer:|$)", response_text, re.DOTALL)
             final_answer_match = re.search(r"Final Answer:\s*(.*)", response_text, re.DOTALL)
             
             if final_answer_match:
@@ -119,8 +121,8 @@ class Planner:
             # Let's collect the response first.
             response_text = await llm_service.chat_completion(messages)
             
-            action_match = re.search(r"Action:\s*(.*)", response_text)
-            input_match = re.search(r"Action Input:\s*(.*?)(?:\nObservation:|\nThought:|$)", response_text, re.DOTALL)
+            action_match = re.search(r"Action:\s*([a-zA-Z0-9_-]+)", response_text)
+            input_match = re.search(r"Action Input:\s*(.*?)(?:Observation:|Thought:|Final Answer:|$)", response_text, re.DOTALL)
             final_answer_match = re.search(r"Final Answer:\s*(.*)", response_text, re.DOTALL)
             
             if final_answer_match:
