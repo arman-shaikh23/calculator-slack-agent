@@ -143,7 +143,7 @@ class Planner:
                     action_input = action_input[1:-1]
                 
                 # Notify frontend about tool execution
-                yield f"\n\n[AgentForge is using {action} tool...]\n\n"
+                yield f"\n\n> ⚙️ **System:** Executing `{action}` tool...\n\n"
                 
                 # Execute tool
                 observation = self.executor.execute_tool(action, action_input)
